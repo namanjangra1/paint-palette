@@ -153,6 +153,61 @@ function queryDom() {
 // 3. Formatting & Utility Helpers
 // ---------------------------------------------------------------------------
 
+
+/**
+ * Build a spoiler-free, Wordle-style shareable achievement message
+ * containing the puzzle number, exact score out of 100, accuracy bar, and rank.
+ */
+function buildShareMessage(state) {
+  const { puzzle, submission } = state;
+  if (!submission) return '';
+
+  const { evaluation } = submission;
+  const exactText =
+    evaluation.exactScore === 100 ? '100' : evaluation.exactScore.toFixed(1);
+
+  const filledBlocks = Math.max(
+    0,
+    Math.min(10, Math.round(evaluation.exactScore / 10))
+  );
+  const blockEmoji =
+    evaluation.exactScore >= 85 ? '🟩' :
+    evaluation.exactScore >= 65 ? '🟨' :
+    evaluation.exactScore >= 40 ? '🟧' : '🟥';
+  const meter = blockEmoji.repeat(filledBlocks) + '⬜'.repeat(10 - filledBlocks);
+
+  const achievementLine = {
+    'Perfect Match': 'Flawless pigment eye — exact match!',
+    'Master Mixer': 'Studio-grade accuracy on today’s blind mix.',
+    'Sharp Eye': 'Dialed in the shade on the first pour.',
+    'Close Blend': 'Solid blend — nearly nailed the tone.',
+    'Warming Up': 'Tough shade today, getting closer.',
+    'Off Palette': 'Tricky pigment mix — rematch tomorrow!',
+  }[evaluation.rank] ?? 'Mixed today’s blind color challenge.';
+
+  const header =
+    puzzle.mode === 'daily' && puzzle.puzzleNumber != null
+      ? `🎨 Paint Palette #${puzzle.puzzleNumber} (${formatDisplayDate(puzzle.dateKey)})`
+      : '🎨 Paint Palette — Practice Mix';
+
+  const lines = [
+    header,
+    `Score: ${exactText}/100 · ${evaluation.rank}`,
+    meter,
+    achievementLine,
+  ];
+
+  // Append public URL automatically once deployed (skips local file:// previews)
+  if (
+    window.location.protocol === 'https:' ||
+    (window.location.protocol === 'http:' && !/^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname))
+  ) {
+    lines.push(`${window.location.origin}${window.location.pathname}`);
+  }
+
+  return lines.join('\n');
+}
+
 /**
  * Format a YYYY-MM-DD date key cleanly without timezone off-by-one shifts.
  */
@@ -378,6 +433,51 @@ function initApp() {
   let hasAnimatedRevealForSeed = null;
 
   hydrateBasePaletteUI(dom);
+  
+  // Show native OS Share button on mobile / supported browsers
+  if (dom.btnNativeShare && typeof navigator.share === 'function') {
+    dom.btnNativeShare.hidden = false;
+  }
+
+  let copyShareResetTimer = null;
+
+  dom.btnCopyShare?.addEventListener('click', async () => {
+    const text = buildShareMessage(store.getState());
+    if (!text) return;
+
+    const copied = await copyTextToClipboard(text);
+    if (copied) {
+      clearTimeout(copyShareResetTimer);
+      dom.btnCopyShare.classList.add('is-copied');
+      dom.btnCopyShareLabel.textContent = 'Copied!';
+      showToast('Result copied — ready to paste & share!');
+
+      copyShareResetTimer = window.setTimeout(() => {
+        dom.btnCopyShare.classList.remove('is-copied');
+        dom.btnCopyShareLabel.textContent = 'Copy Result';
+      }, 1800);
+    } else {
+      showToast('Unable to copy automatically — select the preview text.');
+    }
+  });
+
+  dom.btnNativeShare?.addEventListener('click', async () => {
+    const text = buildShareMessage(store.getState());
+    if (!text) return;
+
+    try {
+      await navigator.share({
+        title: 'Paint Palette Result',
+        text,
+      });
+    } catch (err) {
+      // Ignore user cancellation; fall back to clipboard on unexpected errors
+      if (err?.name !== 'AbortError') {
+        const copied = await copyTextToClipboard(text);
+        if (copied) showToast('Result copied to clipboard!');
+      }
+    }
+  });
 
   // --- Toast Helper ---
 
@@ -653,7 +753,10 @@ function initApp() {
 
     dom.revealSection.hidden = false;
     hasAnimatedRevealForSeed = puzzle.seed;
-
+    // Shareable Message Preview
+    if (dom.sharePreview) {
+      dom.sharePreview.textContent = buildShareMessage(state);
+    }
     // 1. Score Gauge & Summary
     renderScoreGauge(evaluation.score, shouldAnimateScore);
     dom.rankBadge.textContent = evaluation.rank;

@@ -579,6 +579,44 @@
             </div>
           </div>
         </div>
+        <!-- Wordle-Style Shareable Achievement Card -->
+        <div class="share-card glass-inset" id="share-card">
+          <div class="share-card-top">
+            <div>
+              <span class="eyebrow">Share Today’s Achievement</span>
+              <h3 class="share-heading">Brag Your Blend</h3>
+            </div>
+            <div class="share-actions">
+              <button type="button" class="btn-liquid-primary btn-share-copy" id="btn-copy-share">
+                <span class="btn-sheen" aria-hidden="true"></span>
+                <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
+                  <rect x="7" y="7" width="9.5" height="9.5" rx="2.2" stroke="currentColor" stroke-width="1.6" />
+                  <path
+                    d="M13 7V5.2A1.7 1.7 0 0 0 11.3 3.5H5.2A1.7 1.7 0 0 0 3.5 5.2v6.1A1.7 1.7 0 0 0 5.2 13H7"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                  />
+                </svg>
+                <span id="btn-copy-share-label">Copy Result</span>
+              </button>
+
+              <button type="button" class="btn-glass-secondary btn-share-native" id="btn-native-share" hidden>
+                <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
+                  <path
+                    d="M10 3.2v9.2M10 3.2 6.8 6.4M10 3.2l3.2 3.2M4.5 11.5v3.3A1.7 1.7 0 0 0 6.2 16.5h7.6a1.7 1.7 0 0 0 1.7-1.7v-3.3"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                <span>Share</span>
+              </button>
+            </div>
+          </div>
+
+          <pre class="share-preview" id="share-preview" aria-label="Shareable result message preview"></pre>
+        </div>
 
         <!-- Stacked Formula Comparison: Player Mix vs. Exact Target Recipe -->
         <div class="formula-comparison glass-inset">

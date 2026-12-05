@@ -120,6 +120,11 @@ function queryDom() {
     diagnosticsCopy: byId('diagnostics-copy'),
     exactScoreValue: byId('exact-score-value'),
     deltaEValue: byId('delta-e-value'),
+    // Shareable Result Card
+    sharePreview: byId('share-preview'),
+    btnCopyShare: byId('btn-copy-share'),
+    btnCopyShareLabel: byId('btn-copy-share-label'),
+    btnNativeShare: byId('btn-native-share'),
 
     // Formula Comparison
     playerFormulaText: byId('player-formula-text'),

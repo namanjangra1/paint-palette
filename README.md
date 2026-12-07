@@ -2,7 +2,7 @@
 
 A daily color-mixing game. You get one target and five colors—adjust their ratios, submit your blend, and see how close to the color with a score.
 
-![Paint Palette gameplay](assets/screenshot.png)
+![Paint Palette gameplay](screenshot.png)
 
 ## 💡 Why I built this
 
